@@ -1,0 +1,82 @@
+# =============================================================================
+#  Unitree Go2 Locomotion Configuration: Convex SRBD MPC + Whole-Body QP (WBC)
+#  Run:  ./build/sim_main config/walk.yaml
+#  Tune: python scripts/tune.py mpc.solver=proxqp controller.mpc_rate_hz=200
+# =============================================================================
+name: walk
+
+paths: { scene: models/scene.xml, model: models/go2.xml }
+
+sim:
+  duration: 18.0
+  timestep: 0.001
+  friction_compensation: true     # feedforward cancellation of MuJoCo joint damping & dry friction
+
+control:
+  rate_hz: 1000
+  log_every: 1
+
+stand: { q_leg_deg: [0.0, 51.57, -103.13], kp: 60.0, kd: 2.0, pd_time: 1.0 }
+
+controller:
+  use_mpc: true                   # contact forces from convex SRBD MPC (false = static mg/n_stance)
+  mpc_rate_hz: 100                # MPC re-planning frequency [Hz]
+  swing_height: 0.08              # foot apex clearance above liftoff [m]
+
+gaits:                            # phase offsets per leg: [FL, FR, RL, RR] (fraction of period)
+  trot:   { period: 0.5,  duty: 0.5,  offsets: [0.0, 0.5, 0.5, 0.0] }
+  walk:   { period: 0.8,  duty: 0.75, offsets: [0.0, 0.5, 0.75, 0.25] }
+  pace:   { period: 0.5,  duty: 0.5,  offsets: [0.0, 0.5, 0.0, 0.5] }
+  bound:  { period: 0.4,  duty: 0.5,  offsets: [0.0, 0.0, 0.5, 0.5] }
+
+gait_schedule:                    # switch gait at time t [s] (stand = all feet in contact)
+  - { t: 2.0,  gait: trot }
+  - { t: 17.0, gait: stand }
+
+command_schedule:                 # target body-frame velocity from time t [s], ramped by reference.ramp_*
+  - { t: 3.0,  vx: 0.5, vy: 0.0, wz: 0.0 }   # forward walk
+  - { t: 7.0,  vx: 0.3, vy: 0.0, wz: 0.5 }   # turn left along arc
+  - { t: 11.0, vx: 0.0, vy: 0.2, wz: 0.0 }   # lateral side-step
+  - { t: 14.0, vx: 0.0, vy: 0.0, wz: 0.0 }   # trot in place
+
+reference:
+  height: -1                      # -1 = hold height at controller hand-over (~0.256 m)
+  ramp_lin: 1.0                   # linear acceleration limit [m/s^2]
+  ramp_ang: 2.0                   # angular acceleration limit [rad/s^2]
+  max_pos_err: 0.10               # max reference lead/lag clamp [m]
+  max_yaw_err: 0.30               # max yaw error clamp [rad]
+
+foothold:
+  max_reach: 0.15                 # max horizontal step offset from nominal hip position [m]
+
+mpc:
+  N: 10                           # prediction horizon steps
+  dt: 0.03                        # discretization step [s] (0.30 s lookahead)
+  mu: 0.6                         # friction pyramid coefficient
+  fz_max: 150.0                   # max vertical force per foot [N]
+  alpha: 1.0e-5                   # force regularization toward even weight split mg/n_stance
+  solver: osqp                    # osqp | proxqp (proxqp is ~1.7x faster)
+  Q: [0.25, 0.25, 10, 2, 2, 50, 0, 0, 0.3, 0.2, 0.2, 0.1, 0]   # [rpy, com_xyz, omega_xyz, vel_xyz, g]
+
+wbc:
+  mu: 0.6
+  fz_max: 200.0
+  w_rot: 100.0
+  w_pos: [10.0, 10.0, 100.0]
+  w_force: 1.0                    # weight on tracking MPC ground reaction forces
+  w_swing: 100.0
+  eps: 1.0e-4
+  kp_rot: 300.0
+  kd_rot: 30.0
+  kp_pos: 100.0
+  kd_pos: 20.0
+  kp_swing: 400.0
+  kd_swing: 40.0
+
+pushes:
+  - { start: 15.0, duration: 0.2, force: [0.0, 40.0, 0.0] }   # 40 N lateral disturbance while trotting
+
+pass:
+  max_orientation_error_deg: 15.0
+  max_height_error_mm: 40.0
+  max_velocity_rms: 0.10          # m/s, low-pass filtered (tau = 0.25 s)

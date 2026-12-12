@@ -1,0 +1,22 @@
+name: go2-loco
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - cxx-compiler
+  - cmake>=3.22
+  - ninja
+  - pkg-config
+  - eigen=3.4
+  - pinocchio>=3.4,<4
+  - proxsuite
+  - osqp
+  - osqp-eigen
+  - libmujoco
+  - mujoco-python
+  - glfw
+  - yaml-cpp
+  - gtest
+  - numpy
+  - pandas
+  - matplotlib
+  - pyyaml
