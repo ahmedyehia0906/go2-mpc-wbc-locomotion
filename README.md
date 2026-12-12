@@ -4,7 +4,16 @@ A **C++17** dynamic locomotion controller for the **Unitree Go2** quadruped simu
 
 The robot executes multi-directional velocity tracking (forward trotting at 0.5 m/s, curved turns, lateral side-stepping) and recovers from a 40 N external lateral push with **zero MPC or WBC solver failures**.
 
-![Unitree Go2 Convex MPC + WBC Tracking Results](docs/walk_results.png)
+| Multi-Directional Locomotion (Forward, Curved Turn & Side-Step) | 40 N Push Recovery (0.5× Slow-Mo, 3D Force Vector) |
+| :---: | :---: |
+| ![Locomotion Demo](docs/locomotion.gif) | ![Push Recovery Demo](docs/push_recovery.gif) |
+
+<details>
+<summary><b>Watch full 18 s end-to-end sequence (trot → walk → turn → side-step → push → stand)</b></summary>
+<p align="center">
+  <img src="docs/demo.gif" alt="Unitree Go2 Full Locomotion Sequence" width="720"/>
+</p>
+</details>
 
 ---
 
@@ -93,6 +102,18 @@ python scripts/replay.py logs/walk_qpos.csv 0.5      # slow motion (0.5x)
 ```
 *(Requires a desktop display. Left-drag to rotate, right-drag to pan, scroll to zoom.)*
 
+### Re-record the Animated GIF Demos
+```bash
+# Full sequence
+python scripts/record_demo.py logs/walk_qpos.csv docs/demo.gif
+
+# Locomotion maneuvers only (forward, curved turn, side-step)
+python scripts/record_demo.py logs/walk_qpos.csv docs/locomotion.gif --start 3.0 --end 14.0 --speed 1.25 --no-slow-push
+
+# Close-up slow-motion push recovery with 3D force arrow
+python scripts/record_demo.py logs/walk_qpos.csv docs/push_recovery.gif --start 14.3 --end 17.0 --speed 0.5 --distance 1.35 --width 576 --height 324 --no-slow-push
+```
+
 ---
 
 ## Customizing Trajectories & Parameter Sweeps
@@ -140,6 +161,8 @@ Scenario (`config/walk.yaml`): 18 s closed-loop MuJoCo simulation — stand-up P
 | **WBC QP Solves (ProxQP, 1000 Hz)** | `17,001` solves, `0` failures, median **< 90 µs** |
 | **MPC QP Solves (OSQP, 100 Hz)** | `1,701` solves, `0` failures |
 
+![Unitree Go2 Convex MPC + WBC Tracking Results](docs/walk_results.png)
+
 ---
 
 ## Repository Structure
@@ -151,6 +174,9 @@ go2-mpc-wbc-locomotion/
 ├── config/
 │   └── walk.yaml             # Gait, velocity schedule, push, MPC & WBC parameters
 ├── docs/
+│   ├── locomotion.gif        # Forward walk, curved turn & lateral side-step demo
+│   ├── push_recovery.gif     # 40 N lateral push recovery (0.5x slow-mo with 3D force arrow)
+│   ├── demo.gif              # Full 18 s end-to-end sequence
 │   └── walk_results.png      # Sample tracking & timing plot
 ├── include/loco/ & src/
 │   ├── types, math           # Shared state structs & SO(3)/quaternion utilities
@@ -165,6 +191,7 @@ go2-mpc-wbc-locomotion/
 ├── models/                   # Unitree Go2 MJCF (MuJoCo Menagerie, BSD-3) + IMU sensors
 ├── scripts/
 │   ├── plot_run.py           # Telemetry plotting
+│   ├── record_demo.py        # Offscreen MuJoCo GIF recorder
 │   ├── replay.py             # MuJoCo 3D viewer playback
 │   └── tune.py               # CLI parameter override & sweep dashboard
 ├── tests/                    # GoogleTest suite (23 unit tests)
