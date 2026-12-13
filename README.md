@@ -209,6 +209,17 @@ go2-mpc-wbc-locomotion/
 - **Current-CoM Lever Arms**: The MPC computes foot lever arms relative to the *current* predicted CoM rather than the reference CoM, preventing torque mismatch after external disturbances.
 - **ProxQP Warm-Start Tuning**: Tightening ProxQP's infeasibility thresholds (`1e-9`) eliminates false infeasibility flags at stance touchdown transitions, achieving 0 failures across 17,001 consecutive ticks.
 
+## References
+
+1. **Convex SRBD MPC:** J. Di Carlo, P. M. Wensing, B. Katz, G. Bledt, and S. Kim, *"Dynamic Locomotion in the MIT Cheetah 3 Through Convex Model-Predictive Control,"* IEEE/RSJ IROS, 2018.
+2. **MPC + Whole-Body Control:** D. Kim, J. Di Carlo, B. Katz, G. Bledt, and S. Kim, *"Highly Dynamic Quadruped Locomotion via Whole-Body Impulse Control and Model Predictive Control,"* arXiv:1909.06586, 2019.
+3. **Foothold Heuristic:** M. H. Raibert, *Legged Robots That Balance*, MIT Press, 1986.
+4. **Spatial-Vector Dynamics:** R. Featherstone, *Rigid Body Dynamics Algorithms*, Springer, 2008.
+5. **Pinocchio:** J. Carpentier et al., *"The Pinocchio C++ Library: A Fast and Flexible Implementation of Rigid Body Dynamics Algorithms and Their Analytical Derivatives,"* IEEE/SICE SII, 2019.
+6. **ProxQP:** A. Bambade, S. El-Kazdadi, A. Taylor, and J. Carpentier, *"PROX-QP: Yet Another Quadratic Programming Solver for Robotics and Beyond,"* Robotics: Science and Systems (RSS), 2022.
+7. **OSQP:** B. Stellato, G. Banjac, P. Goulart, A. Bemporad, and S. Boyd, *"OSQP: An Operator Splitting Solver for Quadratic Programs,"* Mathematical Programming Computation, 2020.
+8. **MuJoCo:** E. Todorov, T. Erez, and Y. Tassa, *"MuJoCo: A Physics Engine for Model-Based Control,"* IEEE/RSJ IROS, 2012.
+
 ## License & Acknowledgments
 
 - Robot model (`models/`): Unitree Go2 from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (BSD-3-Clause, see [`models/LICENSE`](models/LICENSE)).
