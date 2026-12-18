@@ -37,6 +37,12 @@ flowchart LR
     SIM -->|"Robot State"| MPC
 ```
 
+**Why a simplified model for planning?** The MPC plans on a single-rigid-body (SRBD) model: the whole robot is lumped into one rigid trunk with mass and inertia, the legs are treated as massless, and each stance foot is a point that pushes on the ground. The whole-body QP then makes those forces physically possible on the full model.
+
+<p align="center">
+  <img src="docs/srbd_explainer.gif" alt="Single-rigid-body model: one rigid trunk pushed by four foot forces, planned by MPC and realised by the whole-body QP" width="720"/>
+</p>
+
 ### Control Modules
 - **Gait Scheduler** (`src/gait.cpp`): Phase-offset periodic contact clock supporting `trot`, `walk`, `pace`, `bound`, and `stand`, generating both current contact states and the $4 \times N$ contact table over the MPC horizon.
 - **Foothold Planner** (`src/foothold.cpp`): Closed-form **Raibert heuristic + linear inverted pendulum capture-point feedback + centripetal turning compensation**, clamped to kinematic reach.
@@ -114,6 +120,11 @@ python scripts/record_demo.py logs/walk_qpos.csv docs/locomotion.gif --start 3.0
 python scripts/record_demo.py logs/walk_qpos.csv docs/push_recovery.gif --start 14.3 --end 17.0 --speed 0.5 --distance 1.35 --width 576 --height 324 --no-slow-push
 ```
 
+### Re-render the SRBD Explainer Animation
+```bash
+python scripts/make_srbd_gif.py   # writes docs/srbd_explainer.gif and docs/srbd_explainer.png (matplotlib + Pillow only)
+```
+
 ---
 
 ## Customizing Trajectories & Parameter Sweeps
@@ -177,6 +188,8 @@ go2-mpc-wbc-locomotion/
 │   ├── locomotion.gif        # Forward walk, curved turn & lateral side-step demo
 │   ├── push_recovery.gif     # 40 N lateral push recovery (0.5x slow-mo with 3D force arrow)
 │   ├── demo.gif              # Full 18 s end-to-end sequence
+│   ├── srbd_explainer.gif    # Animated single-rigid-body (SRBD) model explainer
+│   ├── srbd_explainer.png    # Static fallback frame of the explainer
 │   └── walk_results.png      # Sample tracking & timing plot
 ├── include/loco/ & src/
 │   ├── types, math           # Shared state structs & SO(3)/quaternion utilities
@@ -190,6 +203,7 @@ go2-mpc-wbc-locomotion/
 │   └── logger                # Buffered CSV logger
 ├── models/                   # Unitree Go2 MJCF (MuJoCo Menagerie, BSD-3) + IMU sensors
 ├── scripts/
+│   ├── make_srbd_gif.py      # Renders the SRBD explainer GIF (matplotlib + Pillow)
 │   ├── plot_run.py           # Telemetry plotting
 │   ├── record_demo.py        # Offscreen MuJoCo GIF recorder
 │   ├── replay.py             # MuJoCo 3D viewer playback
